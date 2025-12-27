@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DeepFake Detection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            margin-top: 50px;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            width: 400px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px;
+            width: 100%;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:disabled {
+            background: #aaa;
+        }
+        .result {
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="card">
+    <h2>DeepFake Detection</h2>
+    <h1> Upload Image: </h1> <input type="file" id="file" accept="image/*,video/*">
+
+
+    <h1> Upload Video: </h1> <input type="file" id="video" accept="video/*">
+    <button onclick="analyze()">Analyze</button>
+
+    <div class="result" id="result"></div>
+</div>
+<script>
+async function analyze() {
+    const imageInput = document.getElementById("file");
+    const videoInput = document.getElementById("video");
+    const resultDiv = document.getElementById("result");
+
+    let selectedFile = null;
+    let endpoint = null;
+
+    // ---- Decide which file is selected ----
+    if (imageInput.files.length > 0) {
+        selectedFile = imageInput.files[0];
+        endpoint = "/analyze/image";
+    } 
+    else if (videoInput.files.length > 0) {
+        selectedFile = videoInput.files[0];
+        endpoint = "/analyze/video";
+    } 
+    else {
+        alert("Please select an image or a video");
+        return;
+    }
+
+    resultDiv.textContent = "Analyzing... please wait.";
+
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+
+    try {
+        const res = await fetch(endpoint, {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            resultDiv.textContent = "Error: " + (data.detail || "Unknown error");
+            return;
+        }
+
+        resultDiv.textContent =
+            "Verdict: " + data.verdict + "\n\n" +
+            "Confidence: " + data.confidence + "\n\n" +
+            "Details:\n" +
+            JSON.stringify(data.details || {}, null, 2);
+
+    } catch (e) {
+        resultDiv.textContent = "Server error. Check backend logs.";
+    }
+}
+</script>
+
+
+</body>
+</html>
