@@ -1,0 +1,13 @@
+numpy
+opencv-python
+torch
+torchvision
+scikit-learn
+tqdm
+matplotlib
+pandas
+scipy
+pillow
+mediapipe
+networkx
+torchmetrics

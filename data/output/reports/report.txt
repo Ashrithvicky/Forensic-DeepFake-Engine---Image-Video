@@ -1,0 +1,6 @@
+===== DeepFake Detection Report =====
+video_fake_prob: 0.6603291069855448
+component_scores:
+  baseline_cnn.baseline_fake_prob: 0.6984288841485977
+  residuals.residual_fake_prob: 0.5688896417942175
+  residuals.residual_energy: 2.8444482089710883
